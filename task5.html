@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Appex Planet's</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+font-family:Arial;
+background: linear-gradient(120deg, #667eea, #764ba2);
+color:white;
+}
+
+/* NAVBAR */
+nav{
+display:flex;
+justify-content:space-between;
+padding:15px;
+background:#00000060;
+}
+
+nav button{
+padding:8px;
+margin-left:5px;
+cursor:pointer;
+}
+
+/* PAGES */
+.page{display:none;padding:20px;}
+.active{display:block;}
+
+/* SEARCH */
+#search{
+width:100%;
+padding:10px;
+margin-bottom:15px;
+}
+
+/* CATEGORY */
+.categories{
+text-align:center;
+margin-bottom:15px;
+}
+
+.categories button{
+padding:8px;
+margin:5px;
+border:none;
+border-radius:20px;
+cursor:pointer;
+}
+
+/* GRID */
+#products{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:15px;
+}
+
+/* CARD */
+.card{
+background:white;
+color:black;
+padding:15px;
+border-radius:10px;
+text-align:center;
+transition:0.3s;
+}
+
+.card:hover{
+transform:scale(1.05);
+}
+
+/* IMAGE */
+.card img{
+width:100%;
+height:250px;
+object-fit:cover;
+border-radius:10px;
+}
+
+/* BUTTON */
+button{
+border:none;
+padding:8px;
+margin:3px;
+cursor:pointer;
+}
+
+/* MOBILE */
+@media(max-width:500px){
+#products{grid-template-columns:1fr;}
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+<h2>Appex Planet's</h2>
+<div>
+<button onclick="showPage('home')">Home</button>
+<button onclick="showPage('cart')">Cart</button>
+<button onclick="showPage('wishlist')">Wishlist</button>
+<button onclick="showPage('profile')">Profile</button>
+</div>
+</nav>
+
+<!-- HOME -->
+<div id="home" class="page active">
+<input type="text" id="search" placeholder="Search products...">
+
+<div class="categories">
+<button onclick="filterCategory('all')">All</button>
+<button onclick="filterCategory('fashion')">Fashion</button>
+<button onclick="filterCategory('stationary')">Stationary</button>
+<button onclick="filterCategory('gadget')">Gadgets</button>
+</div>
+
+<div id="products"></div>
+</div>
+
+<!-- CART -->
+<div id="cart" class="page">
+<h2>Your Cart</h2>
+<div id="cartItems"></div>
+<h3 id="cartTotal"></h3>
+</div>
+
+<!-- WISHLIST -->
+<div id="wishlist" class="page">
+<h2>Your Wishlist</h2>
+<div id="wishlistItems"></div>
+</div>
+
+<!-- PROFILE -->
+<div id="profile" class="page">
+<h2>User Profile</h2>
+<input id="name" placeholder="Enter Name"><br><br>
+<input id="email" placeholder="Enter Email"><br><br>
+<button onclick="saveProfile()">Save</button>
+<p id="profileData"></p>
+</div>
+
+<script>
+
+// PRODUCTS (same names + kurti added)
+const products=[
+{
+name:"Kurti",
+price:899,
+category:"fashion",
+img:"kurti.png"
+},
+{
+name:"Shoes",
+price:1299,
+category:"fashion",
+img:"shoes.png"
+},
+{
+name:"Notebook",
+price:299,
+category:"stationary",
+img:"books.png"
+},
+{
+name:"Study Table",
+price:330,
+category:"stationary",
+img:"table.png"
+},
+{
+name:"Headphones",
+price:1200,
+category:"gadget",
+img:"earphones.png"
+},
+{
+name:"Bag",
+price:600,
+category:"stationary",
+img:"bag.png"
+}
+];
+
+// STORAGE
+let cart=JSON.parse(localStorage.getItem("cart"))||[];
+let wishlist=JSON.parse(localStorage.getItem("wishlist"))||[];
+
+// NAVIGATION
+function showPage(page){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(page).classList.add("active");
+
+if(page==="cart") updateCart();
+if(page==="wishlist") updateWishlist();
+}
+
+// DISPLAY
+function displayProducts(items){
+let container=document.getElementById("products");
+container.innerHTML="";
+
+items.forEach((p,i)=>{
+container.innerHTML+=`
+<div class="card">
+<img src="${p.img}">
+<h3>${p.name}</h3>
+<p>₹${p.price}</p>
+<button onclick="addToCart(${i})">Add Cart</button>
+<button onclick="addToWishlist(${i})">Wishlist</button>
+</div>`;
+});
+}
+
+// FILTER
+function filterCategory(cat){
+if(cat==="all") displayProducts(products);
+else displayProducts(products.filter(p=>p.category===cat));
+}
+
+// CART
+function addToCart(i){
+cart.push(products[i]);
+localStorage.setItem("cart",JSON.stringify(cart));
+alert("Added to cart");
+}
+
+function updateCart(){
+let div=document.getElementById("cartItems");
+let total=0;
+div.innerHTML="";
+
+cart.forEach((item,index)=>{
+total+=item.price;
+div.innerHTML+=`
+<p>${item.name} ₹${item.price}
+<button onclick="removeCart(${index})">X</button></p>`;
+});
+
+document.getElementById("cartTotal").innerText="Total: ₹"+total;
+}
+
+function removeCart(i){
+cart.splice(i,1);
+localStorage.setItem("cart",JSON.stringify(cart));
+updateCart();
+}
+
+// WISHLIST
+function addToWishlist(i){
+wishlist.push(products[i]);
+localStorage.setItem("wishlist",JSON.stringify(wishlist));
+}
+
+function updateWishlist(){
+let div=document.getElementById("wishlistItems");
+div.innerHTML="";
+
+wishlist.forEach((item,index)=>{
+div.innerHTML+=`
+<p>${item.name} ₹${item.price}
+<button onclick="removeWish(${index})">X</button></p>`;
+});
+}
+
+function removeWish(i){
+wishlist.splice(i,1);
+localStorage.setItem("wishlist",JSON.stringify(wishlist));
+updateWishlist();
+}
+
+// PROFILE
+function saveProfile(){
+let name=document.getElementById("name").value;
+let email=document.getElementById("email").value;
+
+localStorage.setItem("profile",JSON.stringify({name,email}));
+
+document.getElementById("profileData").innerText=
+"Saved: "+name+" | "+email;
+}
+
+// SEARCH
+document.getElementById("search").addEventListener("input",(e)=>{
+let val=e.target.value.toLowerCase();
+let filtered=products.filter(p=>p.name.toLowerCase().includes(val));
+displayProducts(filtered);
+});
+
+// INIT
+displayProducts(products);
+
+</script>
+
+</body>
+</html>
